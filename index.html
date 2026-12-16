@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111814" />
+    <title>Gradeplan — weighted grade calculator</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+      :root {
+        color-scheme: dark;
+        font-family: "DM Sans", sans-serif;
+        color: #e4ece5;
+        background: #111814;
+        font-synthesis: none;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #8bc9a0;
+        outline-offset: 2px;
+      }
+      .page {
+        max-width: 1200px;
+        margin: auto;
+        padding: 0 48px;
+      }
+      .nav {
+        height: 82px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #29372e;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 21px;
+        font-weight: 700;
+        letter-spacing: -1px;
+      }
+      .brand-icon {
+        width: 31px;
+        height: 31px;
+        display: grid;
+        place-items: center;
+        border-radius: 9px;
+        background: #4d8464;
+        color: white;
+        font-size: 20px;
+      }
+      .nav-note {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: #8fa296;
+        text-transform: uppercase;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.45fr) minmax(330px, 1fr);
+        gap: 22px;
+        align-items: start;
+        padding: 42px 0;
+      }
+      .card {
+        background: #19231d;
+        border: 1px solid #2b3a30;
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+      }
+      .editor,
+      .results {
+        padding: 30px;
+      }
+      .card h2 {
+        font:
+          600 20px "Space Grotesk",
+          sans-serif;
+        letter-spacing: -0.6px;
+        margin: 0 0 7px;
+      }
+      .sub {
+        font-size: 13px;
+        color: #99a99d;
+        margin: 0;
+        line-height: 1.5;
+      }
+      .table-head,
+      .grade-row {
+        display: grid;
+        grid-template-columns: minmax(100px, 1fr) 110px 110px 28px;
+        gap: 12px;
+        align-items: center;
+      }
+      .table-head {
+        margin: 35px 0 10px;
+        color: #95a79a;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .grade-row {
+        margin-bottom: 10px;
+      }
+      .field {
+        position: relative;
+      }
+      .field input {
+        width: 100%;
+        height: 47px;
+        border: 1px solid #35473a;
+        background: #202d24;
+        border-radius: 8px;
+        color: #e4ece5;
+        padding: 0 12px;
+        min-width: 0;
+      }
+      .field input:focus {
+        border-color: #8fbba0;
+        background: #25352a;
+      }
+      .field.number input {
+        padding-right: 27px;
+      }
+      .suffix {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 12px;
+        color: #9aab9e;
+        pointer-events: none;
+      }
+      input[type="number"] {
+        appearance: textfield;
+        -moz-appearance: textfield;
+      }
+      input[type="number"]::-webkit-inner-spin-button {
+        appearance: none;
+      }
+      .remove {
+        border: 0;
+        background: transparent;
+        color: #9aac9f;
+        font-size: 21px;
+        line-height: 1;
+        padding: 3px;
+      }
+      .remove:hover {
+        color: #ed9990;
+      }
+      .add {
+        border: 1px dashed #577a60;
+        color: #a5d3ae;
+        background: #1c2c21;
+        border-radius: 8px;
+        width: 100%;
+        height: 44px;
+        font-size: 13px;
+        font-weight: 700;
+        margin-top: 8px;
+      }
+      .add:hover {
+        background: #263c2c;
+      }
+      .file-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+      }
+      .file-actions button {
+        flex: 1;
+        min-width: 0;
+        height: 40px;
+        border: 1px solid #496a51;
+        border-radius: 8px;
+        background: #22352a;
+        color: #d6efda;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .file-actions button:hover {
+        background: #304b37;
+      }
+      .paste-import {
+        margin-top: 16px;
+        color: #c0d9c5;
+        font-size: 13px;
+      }
+      .paste-import summary {
+        cursor: pointer;
+        font-weight: 700;
+      }
+      .paste-import p {
+        color: #a6b7aa;
+        line-height: 1.5;
+      }
+      .paste-import textarea {
+        display: block;
+        width: 100%;
+        min-height: 120px;
+        resize: vertical;
+        border: 1px solid #35473a;
+        border-radius: 8px;
+        background: #202d24;
+        color: #e4ece5;
+        padding: 12px;
+        font: inherit;
+      }
+      .paste-import textarea:focus-visible {
+        outline: 3px solid #8bc9a0;
+        outline-offset: 2px;
+      }
+      .divider {
+        height: 1px;
+        background: #304035;
+        margin: 30px 0;
+      }
+      .target-section {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      .target-section h3 {
+        font:
+          600 16px "Space Grotesk",
+          sans-serif;
+        margin: 0;
+      }
+      .target-input {
+        width: 120px;
+        flex: none;
+      }
+      .target-input input {
+        height: 48px;
+        background: #22352a;
+        border-color: #496a51;
+        font-weight: 700;
+        color: #d6efda;
+      }
+      .hint {
+        margin-top: 26px;
+        background: #202f24;
+        border-radius: 9px;
+        padding: 14px 16px;
+        color: #a6b7aa;
+        font-size: 12px;
+        line-height: 1.6;
+      }
+      .hint strong {
+        color: #c0d9c5;
+      }
+      .chart-wrap {
+        height: 245px;
+        display: grid;
+        place-items: center;
+        position: relative;
+        margin: 0 0 5px;
+      }
+      .chart-wrap svg {
+        width: 220px;
+        height: 220px;
+        transform: rotate(-90deg);
+      }
+      .chart-center {
+        position: absolute;
+        text-align: center;
+      }
+      .chart-center strong {
+        display: block;
+        font:
+          600 34px "Space Grotesk",
+          sans-serif;
+        letter-spacing: -1.5px;
+      }
+      .chart-center span {
+        display: block;
+        color: #a4b5a8;
+        font-size: 11px;
+        margin-top: 4px;
+      }
+      .legend {
+        display: grid;
+        gap: 12px;
+        padding: 0 4px 23px;
+      }
+      .legend-row {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 12px;
+        color: #a8b9ac;
+      }
+      .swatch {
+        width: 9px;
+        height: 9px;
+        border-radius: 3px;
+        flex: none;
+      }
+      .legend-row strong {
+        margin-left: auto;
+        color: #d6e3d8;
+        font-size: 12px;
+      }
+      .result-box {
+        border-radius: 11px;
+        background: #263e2d;
+        padding: 21px 22px;
+      }
+      .result-main {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin: 0 0 5px;
+      }
+      .result-main strong {
+        font:
+          600 38px/1 "Space Grotesk",
+          sans-serif;
+        letter-spacing: -1.8px;
+        color: #c4e6ca;
+      }
+      .result-main span {
+        font-size: 12px;
+        color: #abcbb1;
+      }
+      .result-copy {
+        font-size: 12px;
+        color: #b0cab4;
+        line-height: 1.55;
+        margin: 8px 0 0;
+      }
+      .result-box.warning {
+        background: #433426;
+      }
+      .result-box.warning .result-copy {
+        color: #e0bd94;
+      }
+      .result-box.warning .result-main strong {
+        color: #f0c593;
+      }
+      .error {
+        color: #f1a399;
+        font-size: 12px;
+        line-height: 1.5;
+        margin: 14px 0 0;
+      }
+      .error:empty {
+        display: none;
+      }
+      @media (max-width: 800px) {
+        .page {
+          padding: 0 24px;
+        }
+        .nav {
+          height: 72px;
+        }
+        .layout {
+          grid-template-columns: 1fr;
+          padding: 28px 0;
+        }
+        .table-head,
+        .grade-row {
+          grid-template-columns: minmax(80px, 1fr) 85px 85px 24px;
+          gap: 7px;
+        }
+        .editor,
+        .results {
+          padding: 23px;
+        }
+      }
+      @media (max-width: 430px) {
+        .page {
+          padding: 0 16px;
+        }
+        .nav-note {
+          font-size: 10px;
+        }
+        .table-head,
+        .grade-row {
+          grid-template-columns: minmax(65px, 1fr) 68px 68px 22px;
+          gap: 5px;
+        }
+        .field input {
+          padding-left: 8px;
+        }
+        .field.number input {
+          padding-right: 19px;
+        }
+        .suffix {
+          right: 7px;
+        }
+        .table-head {
+          font-size: 9px;
+        }
+        .target-input {
+          width: 94px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <main>
+        <div class="layout">
+          <section class="card editor" aria-labelledby="grades-heading">
+            <div>
+              <h2 id="grades-heading">Your grade breakdown</h2>
+              <p class="sub">Add the portions you've completed so far.</p>
+            </div>
+            <div class="table-head" aria-hidden="true">
+              <span>Grade portion</span><span>Weight</span><span>Score</span
+              ><span></span>
+            </div>
+            <div id="rows"></div>
+            <button class="add" id="add" type="button">
+              ＋ &nbsp; Add another portion
+            </button>
+            <details class="paste-import">
+              <summary>Paste a grade breakdown</summary>
+              <p>One portion per line, followed by its weight. This replaces the current portions; enter scores afterward.</p>
+              <textarea id="paste-data" aria-label="Grade breakdown to paste" placeholder="Attendance 05&#10;Final Exam 20"></textarea>
+              <div class="file-actions">
+                <button id="paste-apply" type="button">Fill portions</button>
+              </div>
+              <p class="error" id="paste-error" role="alert"></p>
+            </details>
+            <div class="file-actions">
+              <button id="save" type="button">Save JSON</button>
+              <button id="load" type="button">Load JSON</button>
+              <input id="file" type="file" accept=".json,application/json" hidden />
+            </div>
+            <p class="error" id="file-error" role="alert"></p>
+            <div class="divider"></div>
+            <div class="target-section">
+              <h3>Set your goal</h3>
+              <div class="field number target-input">
+                <input
+                  id="target"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="any"
+                  value="93"
+                  aria-label="Target final grade"
+                /><span class="suffix">%</span>
+              </div>
+            </div>
+            <p class="error" id="error" role="alert"></p>
+            <div class="hint">
+              <strong>How it works</strong> &nbsp; We use your completed scores
+              and their weights to calculate the average you'll need on
+              everything that's left.
+            </div>
+          </section>
+          <section class="card results" aria-label="Grade results">
+            <div class="chart-wrap">
+              <svg
+                id="chart"
+                viewBox="0 0 220 220"
+                role="img"
+                aria-label="Grade weight breakdown"
+              >
+                <circle
+                  cx="110"
+                  cy="110"
+                  r="82"
+                  fill="none"
+                  stroke="#34483a"
+                  stroke-width="23"
+                ></circle>
+                <g id="segments"></g>
+              </svg>
+              <div class="chart-center">
+                <strong id="covered">0%</strong><span>accounted for</span>
+              </div>
+            </div>
+            <div class="legend" id="legend"></div>
+            <div class="result-box" id="result-box" aria-live="polite">
+              <div class="result-main">
+                <strong id="needed">—</strong><span id="needed-unit"></span>
+              </div>
+              <p class="result-copy" id="result-copy"></p>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+    <script>
+      const rows = document.querySelector("#rows");
+      const target = document.querySelector("#target");
+      const colors = [
+        "#4d8464",
+        "#8fb99b",
+        "#b8d4b8",
+        "#d4e3cc",
+        "#739e83",
+        "#a5c8ae",
+        "#c7dbc1",
+      ];
+      const remainingColor = "#34483a";
+      const format = (value) => `${Number(value.toFixed(2))}%`;
+
+      function addRow(name = "", weight = "", score = "") {
+        const row = document.createElement("div");
+        row.className = "grade-row";
+        row.innerHTML =
+          '<div class="field"><input class="name" type="text" placeholder="e.g. Homework" aria-label="Grade portion name"></div><div class="field number"><input class="weight" type="number" min="0" max="100" step="any" placeholder="0" aria-label="Portion weight"><span class="suffix">%</span></div><div class="field number"><input class="score" type="number" min="0" max="100" step="any" placeholder="0" aria-label="Portion score"><span class="suffix">%</span></div><button class="remove" type="button" aria-label="Remove portion">×</button>';
+        row.querySelector(".name").value = name;
+        row.querySelector(".weight").value = weight;
+        row.querySelector(".score").value = score;
+        row.querySelector(".remove").addEventListener("click", () => {
+          row.remove();
+          update();
+        });
+        rows.append(row);
+        update();
+      }
+
+      function update() {
+        const entries = [...rows.children].map((row, index) => ({
+          name:
+            row.querySelector(".name").value.trim() || `Portion ${index + 1}`,
+          weightInput: row.querySelector(".weight"),
+          scoreInput: row.querySelector(".score"),
+        }));
+        let error = "";
+        for (const entry of entries) {
+          const w = entry.weightInput.value,
+            s = entry.scoreInput.value;
+          if (w === "" || s === "") {
+            error = "Enter a weight and score for each portion.";
+            break;
+          }
+          entry.weight = Number(w);
+          entry.score = Number(s);
+          if (
+            !Number.isFinite(entry.weight) ||
+            !Number.isFinite(entry.score) ||
+            entry.weight < 0 ||
+            entry.weight > 100 ||
+            entry.score < 0 ||
+            entry.score > 100
+          ) {
+            error = "Weights and scores must be between 0 and 100%.";
+            break;
+          }
+        }
+        const goal = Number(target.value);
+        if (
+          !error &&
+          (target.value === "" ||
+            !Number.isFinite(goal) ||
+            goal < 0 ||
+            goal > 100)
+        )
+          error = "Enter a target between 0 and 100%.";
+        const total = entries.reduce(
+          (sum, entry) => sum + (entry.weight || 0),
+          0,
+        );
+        if (!error && total > 100 + 1e-9)
+          error = "Portion weights cannot add up to more than 100%.";
+        document.querySelector("#error").textContent = error;
+        const legend = document.querySelector("#legend");
+        const segments = document.querySelector("#segments");
+        legend.replaceChildren();
+        segments.replaceChildren();
+        const box = document.querySelector("#result-box");
+        const needed = document.querySelector("#needed");
+        const unit = document.querySelector("#needed-unit");
+        const copy = document.querySelector("#result-copy");
+        box.classList.remove("warning");
+        if (error) {
+          document.querySelector("#covered").textContent = "—";
+          needed.textContent = "—";
+          unit.textContent = "";
+          copy.textContent = "Check your inputs to see your results.";
+          document
+            .querySelector("#chart")
+            .setAttribute(
+              "aria-label",
+              "Chart unavailable until inputs are valid",
+            );
+          return;
+        }
+        const remaining = Math.max(0, 100 - total);
+        const earned = entries.reduce(
+          (sum, entry) => sum + (entry.weight * entry.score) / 100,
+          0,
+        );
+        document.querySelector("#covered").textContent = format(total);
+        const chartEntries = [
+          ...entries.map((entry, index) => ({
+            name: entry.name,
+            value: entry.weight,
+            color: colors[index % colors.length],
+            missed: (entry.weight * (100 - entry.score)) / 100,
+            score: entry.score,
+          })),
+          { name: "Remaining", value: remaining, color: remainingColor },
+        ];
+        const circumference = 2 * Math.PI * 82;
+        let offset = 0;
+        for (const item of chartEntries) {
+          if (item.value > 0) {
+            const circle = document.createElementNS(
+              "http://www.w3.org/2000/svg",
+              "circle",
+            );
+            circle.setAttribute("cx", "110");
+            circle.setAttribute("cy", "110");
+            circle.setAttribute("r", "82");
+            circle.setAttribute("fill", "none");
+            circle.setAttribute("stroke", item.color);
+            circle.setAttribute("stroke-width", "23");
+            circle.setAttribute(
+              "stroke-dasharray",
+              `${(circumference * item.value) / 100} ${circumference}`,
+            );
+            circle.setAttribute(
+              "stroke-dashoffset",
+              (-circumference * offset) / 100,
+            );
+            segments.append(circle);
+            if (item.missed > 0) {
+              const missed = circle.cloneNode();
+              missed.setAttribute("stroke", "#d89155");
+              missed.setAttribute(
+                "stroke-dasharray",
+                `${(circumference * item.missed) / 100} ${circumference}`,
+              );
+              missed.setAttribute(
+                "stroke-dashoffset",
+                (-circumference * (offset + item.value - item.missed)) / 100,
+              );
+              segments.append(missed);
+            }
+            offset += item.value;
+          }
+          const line = document.createElement("div");
+          line.className = "legend-row";
+          const swatch = document.createElement("span");
+          swatch.className = "swatch";
+          swatch.style.background = item.color;
+          const label = document.createElement("span");
+          label.textContent = item.name;
+          const value = document.createElement("strong");
+          value.textContent = format(item.value);
+          line.append(swatch, label, value);
+          legend.append(line);
+        }
+        const missedLine = document.createElement("div");
+        missedLine.className = "legend-row";
+        const missedSwatch = document.createElement("span");
+        missedSwatch.className = "swatch";
+        missedSwatch.style.background = "#d89155";
+        const missedLabel = document.createElement("span");
+        missedLabel.textContent = "Not earned";
+        const missedValue = document.createElement("strong");
+        missedValue.textContent = format(total - earned);
+        missedLine.append(missedSwatch, missedLabel, missedValue);
+        legend.append(missedLine);
+        document
+          .querySelector("#chart")
+          .setAttribute(
+            "aria-label",
+            `Grade weights: ${chartEntries.map((item) => `${item.name} ${format(item.value)}${item.score === undefined ? "" : `, score ${format(item.score)}, not earned ${format(item.missed)} of the total grade`}`).join(", ")}`,
+          );
+        if (remaining < 1e-9) {
+          needed.textContent = format(earned);
+          unit.textContent = "final grade";
+          copy.textContent =
+            earned + 1e-9 >= goal
+              ? "All work is accounted for. You reached your target!"
+              : "All work is accounted for. Your final grade is below your target.";
+          if (earned + 1e-9 < goal) box.classList.add("warning");
+        } else {
+          const required = ((goal - earned) / remaining) * 100;
+          if (required <= 0) {
+            needed.textContent = "0%";
+            unit.textContent = "average needed";
+            copy.textContent = `You've already secured your target, even with 0% on the remaining ${format(remaining)}.`;
+          } else {
+            needed.textContent = format(required);
+            unit.textContent = "average needed";
+            if (required > 100 + 1e-9) {
+              box.classList.add("warning");
+              copy.textContent = `Your target would require more than 100% on the remaining ${format(remaining)}, so it isn't achievable with scores capped at 100%.`;
+            } else
+              copy.textContent = `Aim for this average across the remaining ${format(remaining)} of your grade to reach your ${format(goal)} goal.`;
+          }
+        }
+      }
+      document.querySelector("#paste-apply").addEventListener("click", () => {
+        const text = document.querySelector("#paste-data").value.trim();
+        const pasteError = document.querySelector("#paste-error");
+        const lines = text ? text.split(/\r?\n/).filter((line) => line.trim()) : [];
+        const portions = lines.map((line) =>
+          line.trim().match(/^(.+?)\s+(\d+(?:\.\d+)?|\.\d+)%?$/),
+        );
+        if (!lines.length || portions.some((match) => !match || Number(match[2]) > 100)) {
+          pasteError.textContent = "Enter a name and weight between 0 and 100 on each line.";
+          return;
+        }
+        rows.replaceChildren();
+        for (const match of portions) {
+          addRow(match[1], Number(match[2]), "");
+        }
+        update();
+        pasteError.textContent = "";
+        document.querySelector("#paste-data").value = "";
+        document.querySelector(".paste-import").open = false;
+      });
+      document.querySelector("#save").addEventListener("click", () => {
+        const data = {
+          target: target.value,
+          portions: [...rows.children].map((row) => ({
+            name: row.querySelector(".name").value,
+            weight: row.querySelector(".weight").value,
+            score: row.querySelector(".score").value,
+          })),
+        };
+        const url = URL.createObjectURL(
+          new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+        );
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "gradeplan.json";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        document.querySelector("#file-error").textContent = "";
+      });
+      const fileInput = document.querySelector("#file");
+      document.querySelector("#load").addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", async () => {
+        const file = fileInput.files[0];
+        if (!file) return;
+        const fileError = document.querySelector("#file-error");
+        try {
+          const data = JSON.parse(await file.text());
+          const numberInput = document.createElement("input");
+          numberInput.type = "number";
+          const isNumberValue = (value) => {
+            if (typeof value !== "string") return false;
+            numberInput.value = value;
+            return numberInput.value === value;
+          };
+          if (
+            !data ||
+            !isNumberValue(data.target) ||
+            !Array.isArray(data.portions) ||
+            !data.portions.every(
+              (portion) =>
+                portion &&
+                typeof portion.name === "string" &&
+                isNumberValue(portion.weight) &&
+                isNumberValue(portion.score),
+            )
+          ) {
+            throw new Error("Invalid grade data");
+          }
+          rows.replaceChildren();
+          target.value = data.target;
+          for (const portion of data.portions) {
+            addRow(portion.name, portion.weight, portion.score);
+          }
+          update();
+          fileError.textContent = "";
+        } catch {
+          fileError.textContent = "Could not load this file. Choose a valid Gradeplan JSON file.";
+        } finally {
+          fileInput.value = "";
+        }
+      });
+      document.querySelector("#add").addEventListener("click", () => {
+        addRow();
+        rows.lastElementChild.querySelector(".name").focus();
+      });
+      rows.addEventListener("input", update);
+      target.addEventListener("input", update);
+      addRow("Homework", 20, 95);
+      addRow("Midterm exam", 30, 85);
+      addRow("Projects", 15, 92);
+    </script>
+  </body>
+</html>
